@@ -61,7 +61,7 @@ jobs:
 
       - name: Check the plugin is active and the shop responds
         run: |
-          docker compose run --rm wp-cli wp plugin list --status=active --field=name --allow-root | grep -qx pricee
+          docker compose run --rm wp-cli wp plugin is-active pricee --allow-root
           curl -sf -o /dev/null http://127.0.0.1:8081/
           echo "pricee is active on latest WordPress + WooCommerce"
 
