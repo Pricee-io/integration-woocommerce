@@ -64,12 +64,12 @@ services:
       - woocommerce_network
     command: >
       sh -c "sleep 30 &&
-      wp core install --url='http://localhost:8081' --title='WooCommerce Store' --admin_user='admin' --admin_password='password' --admin_email='admin@example.com' --allow-root &&
-      wp theme install twentytwentythree --activate --allow-root &&
-      wp plugin install woocommerce --activate --allow-root &&
-      wp plugin activate pricee --allow-root &&
-      wp option update siteurl 'http://localhost:8081' --allow-root &&
-      wp option update home 'http://localhost:8081' --allow-root"
+      wp --context=cli core install --url='http://localhost:8081' --title='WooCommerce Store' --admin_user='admin' --admin_password='password' --admin_email='admin@example.com' --allow-root &&
+      wp --context=cli theme install twentytwentythree --activate --allow-root &&
+      wp --context=cli plugin install woocommerce --activate --allow-root &&
+      wp --context=cli plugin activate pricee --allow-root &&
+      wp --context=cli option update siteurl 'http://localhost:8081' --allow-root &&
+      wp --context=cli option update home 'http://localhost:8081' --allow-root"
 
 volumes:
   db_data:

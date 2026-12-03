@@ -45,20 +45,22 @@ jobs:
           exit 1
         timeout-minutes: 6
 
+      # --context=cli: in the admin context (WP-CLI 3 default), the first command after
+      # installing WooCommerce silently exits on its setup wizard redirect, doing nothing
       - name: Install WordPress and WooCommerce
         run: |
           docker compose run --rm wp-cli sh -c "
-            wp core install --url='http://localhost:8081' --title='WooCommerce Store' --admin_user='admin' --admin_password='password' --admin_email='admin@example.com' --allow-root &&
-            wp plugin install woocommerce --activate --allow-root
+            wp --context=cli core install --url='http://localhost:8081' --title='WooCommerce Store' --admin_user='admin' --admin_password='password' --admin_email='admin@example.com' --allow-root &&
+            wp --context=cli plugin install woocommerce --activate --allow-root
           "
         timeout-minutes: 15
 
       - name: Activate the Pricee plugin
-        run: docker compose run --rm wp-cli wp plugin activate pricee --allow-root
+        run: docker compose run --rm wp-cli wp --context=cli plugin activate pricee --allow-root
 
       - name: Check the plugin is active and the shop responds
         run: |
-          docker compose run --rm wp-cli wp plugin is-active pricee --allow-root
+          docker compose run --rm wp-cli wp --context=cli plugin is-active pricee --allow-root
           curl -sf -o /dev/null http://127.0.0.1:8081/
           echo "pricee is active on latest WordPress + WooCommerce"
 

@@ -39,7 +39,9 @@ in_shop() { docker exec --user www-data "$SHOP" "$@"; }
 SHOP_ENV=(-e WORDPRESS_DB_HOST="$DB" -e WORDPRESS_DB_NAME=wordpress -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD=wordpress
     -e WORDPRESS_CONFIG_EXTRA="define('PRICEE_API_BASE_URL', 'http://127.0.0.1:8090/api/v1/');")
 # WP-CLI from its own image, on the shop's files and network, as the web server user
-wp() { docker run --rm --volumes-from "$SHOP" --network "$NAME" --user 33:33 -e HOME=/tmp "${SHOP_ENV[@]}" wordpress:cli wp "$@"; }
+# --context=cli: in the admin context (WP-CLI 3 default), the first command after
+# installing WooCommerce silently exits on its setup wizard redirect, doing nothing
+wp() { docker run --rm --volumes-from "$SHOP" --network "$NAME" --user 33:33 -e HOME=/tmp "${SHOP_ENV[@]}" wordpress:cli wp --context=cli "$@"; }
 
 cleanup() {
     if [ "${E2E_KEEP:-0}" = "1" ]; then
