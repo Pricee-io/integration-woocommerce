@@ -51,17 +51,17 @@ try {
     await page.locator('#setting-error-settings_updated').waitFor();
     console.log('ok - settings saved');
 
-    // The saved API key is never written back into the page
-    const apiKeyValue = await page.locator('input[name="pricee_api_key"]').inputValue();
-    if (apiKeyValue !== '') {
-        throw new Error('the saved API key is written into the settings page');
+    // The saved API key and webhook secret are never written back into the page
+    const html = await page.content();
+    for (const [name, secret] of [['API key', 'e2e-key'], ['webhook secret', 'e2e-webhook-secret']]) {
+        if (html.includes(secret)) {
+            throw new Error(`the saved ${name} appears in the settings page`);
+        }
     }
-    if (await page.content().then((html) => html.includes('e2e-key'))) {
-        throw new Error('the saved API key appears in the page source');
-    }
-    console.log('ok - saved API key not shown');
+    console.log('ok - saved API key and webhook secret not shown');
 
-    // Saved again with the API key field left empty: the key is kept
+    // Saved again with both fields left empty: they are kept (the sync below
+    // logs in with the key, shop.php check-sync checks the secret)
     await Promise.all([
         page.waitForLoadState('load'),
         page.locator('#submit').click(),

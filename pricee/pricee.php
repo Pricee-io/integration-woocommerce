@@ -81,16 +81,9 @@ class Pricee_Plugin
     public function register_settings()
     {
         register_setting('pricee_settings_group', 'pricee_client_id');
-        register_setting('pricee_settings_group', 'pricee_api_key', [
-            // The form never shows the saved key: submitted empty, it is kept
-            'sanitize_callback' => static function ($value) {
-                $value = is_string($value) ? trim($value) : '';
-
-                return '' !== $value ? $value : (string) get_option('pricee_api_key', '');
-            },
-        ]);
+        register_setting('pricee_settings_group', 'pricee_api_key', ['sanitize_callback' => self::keep_secret_when_empty('pricee_api_key')]);
         register_setting('pricee_settings_group', 'pricee_webhook_enabled');
-        register_setting('pricee_settings_group', 'pricee_webhook_secret');
+        register_setting('pricee_settings_group', 'pricee_webhook_secret', ['sanitize_callback' => self::keep_secret_when_empty('pricee_webhook_secret')]);
     }
 
     public function admin_enqueue_assets($hook)
@@ -105,7 +98,6 @@ class Pricee_Plugin
     public function settings_page()
     {
         $webhook_enabled = get_option('pricee_webhook_enabled', 'no');
-        $webhook_secret = get_option('pricee_webhook_secret', '');
         // The REST URL WordPress really serves: right with plain permalinks
         // (?rest_route=) and with WordPress installed in a subfolder
         $webhook_url = esc_url(rest_url('pricee/v1/webhook'));
@@ -161,8 +153,13 @@ class Pricee_Plugin
                     <tr>
                         <th scope="row"><?php _e('Clé secrète webhook', 'pricee'); ?></th>
                         <td>
-                            <input type="text" name="pricee_webhook_secret" value="<?php echo esc_attr($webhook_secret); ?>" />
+                            <?php // The saved secret is never written into the page: an empty field keeps it?>
+                            <input type="password" name="pricee_webhook_secret" value="" autocomplete="new-password"
+                                placeholder="<?php echo '' !== (string) get_option('pricee_webhook_secret', '') ? esc_attr__('Clé enregistrée', 'pricee') : ''; ?>" />
                             <p class="description"><?php _e('Clé secrète pour valider la provenance des webhooks.', 'pricee'); ?></p>
+                            <?php if ('' !== (string) get_option('pricee_webhook_secret', '')) { ?>
+                                <p class="description"><?php esc_html_e('Laissez vide pour conserver la clé enregistrée.', 'pricee'); ?></p>
+                            <?php } ?>
                         </td>
                     </tr>
                 </table>
@@ -170,6 +167,18 @@ class Pricee_Plugin
             </form>
         </div>
         <?php
+    }
+
+    /**
+     * The form never shows a saved secret: submitted empty, it is kept.
+     */
+    private static function keep_secret_when_empty(string $option): Closure
+    {
+        return static function ($value) use ($option) {
+            $value = is_string($value) ? trim($value) : '';
+
+            return '' !== $value ? $value : (string) get_option($option, '');
+        };
     }
 
     private function init_hooks()

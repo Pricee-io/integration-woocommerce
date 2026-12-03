@@ -214,6 +214,8 @@ function checkSync(): void
     if (!is_array($fixtures) || !is_array($state)) {
         fail('missing fixtures or fake API state');
     }
+    // The settings were saved again with the secret field left empty
+    assertSame(SECRET, get_option('pricee_webhook_secret'), 'webhook secret kept when saved empty');
 
     assertSame([], $state['websites'], 'no website created on Pricee');
     assertSame(['/api/v1/websites/11111111-0000-4000-8000-000000000001'], array_values(array_unique(array_column($state['products'], 'website'))), 'products sent to the website of the API key');
